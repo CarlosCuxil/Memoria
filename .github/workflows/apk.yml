@@ -1,0 +1,26 @@
+name: Construir APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o '*.zip'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleRelease --no-daemon
+        working-directory: MemoriaMagica
+      - run: cp MemoriaMagica/app/build/outputs/apk/release/app-release.apk MemoriaMagica.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: MemoriaMagica.apk
